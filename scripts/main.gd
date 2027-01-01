@@ -5,4 +5,4 @@ extends Node3D
 
 func _process(delta: float) -> void:
 	box.rotate_y(0.5 * delta)
-	fps_label.text = "Pipeline test 1\nFPS: %d" % Engine.get_frames_per_second()
+	fps_label.text = "Pipeline test 2\nFPS: %d" % Engine.get_frames_per_second()
