@@ -123,7 +123,7 @@ func _check_double_tap(pos: Vector2) -> void:
 		last_tap_pos = pos
 
 func _handle_mouse_button(event: InputEventMouseButton) -> void:
-	if event.is_emulated() or touches.size() > 0:
+	if event.device == InputEvent.DEVICE_ID_EMULATION or touches.size() > 0:
 		return
 
 	if event.button_index == MOUSE_BUTTON_LEFT:
@@ -139,7 +139,7 @@ func _handle_mouse_button(event: InputEventMouseButton) -> void:
 		target_distance = clamp(target_distance + MOUSE_WHEEL_SENSITIVITY, MIN_DISTANCE, MAX_DISTANCE)
 
 func _handle_mouse_motion(event: InputEventMouseMotion) -> void:
-	if event.is_emulated() or touches.size() > 0:
+	if event.device == InputEvent.DEVICE_ID_EMULATION or touches.size() > 0:
 		return
 
 	if is_mouse_dragging:
