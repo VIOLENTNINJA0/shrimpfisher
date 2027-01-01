@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/wave_lab.gd" id="5_wavelab_script"]
 [ext_resource type="Script" path="res://scripts/raft.gd" id="6_raft"]
 [ext_resource type="Script" path="res://scripts/virtual_joystick.gd" id="7_joystick"]
+[ext_resource type="Script" path="res://scripts/live_water.gd" id="8_live_water"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_top_color = Color(0.25, 0.45, 0.72, 1)
@@ -68,7 +69,7 @@ transform = Transform3D(1, 0, 0, 0, 0.866025, 0.5, 0, -0.5, 0.866025, 0, 2.5, 3)
 script = ExtResource("2_camera")
 target_node = NodePath("../Box")
 
-[node name="Box" type="RigidBody3D" parent="." node_paths=PackedStringArray("ocean")]
+[node name="Box" type="RigidBody3D" parent="." node_paths=PackedStringArray("ocean", "live_water")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 mass = 35.0
 can_sleep = false
@@ -76,6 +77,7 @@ linear_damp = 0.05
 angular_damp = 0.1
 script = ExtResource("6_raft")
 ocean = NodePath("../Ocean")
+live_water = NodePath("../LiveWater")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Box"]
 mesh = SubResource("BoxMesh_1")
@@ -93,6 +95,11 @@ far_sea = NodePath("../BeyondSea")
 [node name="BeyondSea" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2, 0)
 mesh = SubResource("PlaneMesh_beyond")
+
+[node name="LiveWater" type="Node" parent="." node_paths=PackedStringArray("ocean", "raft")]
+script = ExtResource("8_live_water")
+ocean = NodePath("../Ocean")
+raft = NodePath("../Box")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
 
@@ -116,18 +123,19 @@ offset_bottom = -28.0
 grow_vertical = 0
 script = ExtResource("7_joystick")
 
-[node name="WaveLab" type="PanelContainer" parent="CanvasLayer" node_paths=PackedStringArray("ocean", "raft")]
+[node name="WaveLab" type="PanelContainer" parent="CanvasLayer" node_paths=PackedStringArray("ocean", "raft", "live_water")]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -280.0
 offset_top = 16.0
 offset_right = -16.0
-offset_bottom = 308.0
+offset_bottom = 388.0
 grow_horizontal = 0
 script = ExtResource("5_wavelab_script")
 ocean = NodePath("../../Ocean")
 raft = NodePath("../../Box")
+live_water = NodePath("../../LiveWater")
 
 [node name="VBox" type="VBoxContainer" parent="CanvasLayer/WaveLab"]
 layout_mode = 2
@@ -258,3 +266,35 @@ text = "Show probes"
 
 [node name="CheckButton" type="CheckButton" parent="CanvasLayer/WaveLab/VBox/Content/ProbesRow"]
 layout_mode = 2
+
+[node name="LiveWaterRow" type="HBoxContainer" parent="CanvasLayer/WaveLab/VBox/Content"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="CanvasLayer/WaveLab/VBox/Content/LiveWaterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Live water"
+
+[node name="CheckButton" type="CheckButton" parent="CanvasLayer/WaveLab/VBox/Content/LiveWaterRow"]
+layout_mode = 2
+
+[node name="WakeLabel" type="Label" parent="CanvasLayer/WaveLab/VBox/Content"]
+layout_mode = 2
+text = "Wake strength"
+
+[node name="WakeRow" type="HBoxContainer" parent="CanvasLayer/WaveLab/VBox/Content"]
+layout_mode = 2
+
+[node name="Slider" type="HSlider" parent="CanvasLayer/WaveLab/VBox/Content/WakeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.0
+max_value = 2.0
+step = 0.05
+value = 1.0
+
+[node name="ValLabel" type="Label" parent="CanvasLayer/WaveLab/VBox/Content/WakeRow"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+text = "1.00"
+alignment = 2

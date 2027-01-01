@@ -2,6 +2,7 @@ class_name Raft
 extends RigidBody3D
 
 @export var ocean: Ocean
+@export var live_water: LiveWater
 
 const DOOR_WIDTH := 1.1
 const DOOR_HEIGHT := 0.08
@@ -30,6 +31,11 @@ const ACCEL_TIME_CONSTANT := 2.3
 const TURN_TORQUE := 150.0
 const TURN_SPEED_FALLOFF := 16.0
 
+const RIPPLE_BUOYANCY_POS_SCALE := 0.5
+const RIPPLE_BUOYANCY_NEG_SCALE := 0.15
+const RIPPLE_BUOYANCY_CLAMP := 0.12
+const RIPPLE_SMOOTH_RATE := 8.0
+
 var top_speed: float = 5.0:
 	set(val):
 		top_speed = clampf(val, 2.0, 50.0)
@@ -50,6 +56,7 @@ var _steer: float = 0.0
 
 var _probe_local_offsets: Array[Vector3] = []
 var _probe_markers: Array[MeshInstance3D] = []
+var _probe_ripple_h: Array[float] = []
 var _markers_root: Node3D
 var _stern_local := Vector3(0.0, -HALF_H, HALF_L)
 
@@ -68,6 +75,7 @@ func _ready() -> void:
 		for iz in PROBES_Z:
 			var lz := ((float(iz) + 0.5) / float(PROBES_Z) - 0.5) * DOOR_LENGTH
 			_probe_local_offsets.append(Vector3(lx, -HALF_H, lz))
+			_probe_ripple_h.append(0.0)
 
 	_create_probe_markers()
 
@@ -97,7 +105,7 @@ func _create_probe_markers() -> void:
 		_markers_root.add_child(marker)
 		_probe_markers.append(marker)
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not ocean:
 		return
 
@@ -136,6 +144,16 @@ func _physics_process(_delta: float) -> void:
 		var sample: Vector4 = ocean.sample_surface(probe_world.x, probe_world.z)
 		var water_vel := Vector3(sample.x, sample.y, sample.z)
 		var water_y := sample.w
+
+		if live_water and live_water.enabled:
+			var raw_r := clampf(live_water.get_ripple_height(probe_world.x, probe_world.z), -RIPPLE_BUOYANCY_CLAMP, RIPPLE_BUOYANCY_CLAMP)
+			# Attenuate negative self-dip and low-pass filter readback to prevent feedback shaking.
+			var scaled_r := raw_r * (RIPPLE_BUOYANCY_POS_SCALE if raw_r >= 0.0 else RIPPLE_BUOYANCY_NEG_SCALE)
+			var weight := 1.0 - exp(-RIPPLE_SMOOTH_RATE * delta)
+			_probe_ripple_h[i] = lerpf(_probe_ripple_h[i], scaled_r, weight)
+			water_y += _probe_ripple_h[i]
+		elif _probe_ripple_h[i] != 0.0:
+			_probe_ripple_h[i] = 0.0
 
 		var submerged := clampf(water_y - probe_world.y, 0.0, DOOR_HEIGHT)
 		if submerged <= 0.0:
