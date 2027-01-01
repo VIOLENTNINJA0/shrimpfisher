@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://c6v2r8p0x8n7b"]
+[gd_scene load_steps=14 format=3 uid="uid://c6v2r8p0x8n7b"]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/orbit_camera.gd" id="2_camera"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/ocean.gd" id="4_ocean_script"]
 [ext_resource type="Script" path="res://scripts/wave_lab.gd" id="5_wavelab_script"]
 [ext_resource type="Script" path="res://scripts/raft.gd" id="6_raft"]
+[ext_resource type="Script" path="res://scripts/virtual_joystick.gd" id="7_joystick"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_top_color = Color(0.25, 0.45, 0.72, 1)
@@ -25,6 +26,9 @@ albedo_color = Color(0.45, 0.26, 0.12, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
 material = SubResource("StandardMaterial3D_1")
+size = Vector3(1.1, 0.08, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(1.1, 0.08, 2.2)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ocean"]
@@ -64,16 +68,27 @@ transform = Transform3D(1, 0, 0, 0, 0.866025, 0.5, 0, -0.5, 0.866025, 0, 2.5, 3)
 script = ExtResource("2_camera")
 target_node = NodePath("../Box")
 
-[node name="Box" type="MeshInstance3D" parent="." node_paths=PackedStringArray("ocean")]
+[node name="Box" type="RigidBody3D" parent="." node_paths=PackedStringArray("ocean")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-mesh = SubResource("BoxMesh_1")
+mass = 35.0
+can_sleep = false
+linear_damp = 0.05
+angular_damp = 0.1
 script = ExtResource("6_raft")
 ocean = NodePath("../Ocean")
 
-[node name="Ocean" type="MeshInstance3D" parent="."]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Box"]
+mesh = SubResource("BoxMesh_1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Box"]
+shape = SubResource("BoxShape3D_1")
+
+[node name="Ocean" type="MeshInstance3D" parent="." node_paths=PackedStringArray("follow_target", "far_sea")]
 custom_aabb = AABB(-1000, -50, -1000, 2000, 100, 2000)
 mesh = SubResource("PlaneMesh_ocean")
 script = ExtResource("4_ocean_script")
+follow_target = NodePath("../Box")
+far_sea = NodePath("../BeyondSea")
 
 [node name="BeyondSea" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2, 0)
@@ -85,21 +100,34 @@ mesh = SubResource("PlaneMesh_beyond")
 offset_left = 16.0
 offset_top = 16.0
 offset_right = 200.0
-offset_bottom = 60.0
-text = "Float test
+offset_bottom = 90.0
+text = "Drive test
+Speed: 0.0 m/s
 FPS: 0"
 
-[node name="WaveLab" type="PanelContainer" parent="CanvasLayer" node_paths=PackedStringArray("ocean")]
+[node name="Joystick" type="Control" parent="CanvasLayer"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -188.0
+offset_right = 188.0
+offset_bottom = -28.0
+grow_vertical = 0
+script = ExtResource("7_joystick")
+
+[node name="WaveLab" type="PanelContainer" parent="CanvasLayer" node_paths=PackedStringArray("ocean", "raft")]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -280.0
 offset_top = 16.0
 offset_right = -16.0
-offset_bottom = 190.0
+offset_bottom = 308.0
 grow_horizontal = 0
 script = ExtResource("5_wavelab_script")
 ocean = NodePath("../../Ocean")
+raft = NodePath("../../Box")
 
 [node name="VBox" type="VBoxContainer" parent="CanvasLayer/WaveLab"]
 layout_mode = 2
@@ -177,3 +205,56 @@ custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 text = "45°"
 alignment = 2
+
+[node name="LoadLabel" type="Label" parent="CanvasLayer/WaveLab/VBox/Content"]
+layout_mode = 2
+text = "Load"
+
+[node name="LoadRow" type="HBoxContainer" parent="CanvasLayer/WaveLab/VBox/Content"]
+layout_mode = 2
+
+[node name="Slider" type="HSlider" parent="CanvasLayer/WaveLab/VBox/Content/LoadRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.0
+max_value = 80.0
+step = 1.0
+value = 0.0
+
+[node name="ValLabel" type="Label" parent="CanvasLayer/WaveLab/VBox/Content/LoadRow"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+text = "0 kg"
+alignment = 2
+
+[node name="SpeedLabel" type="Label" parent="CanvasLayer/WaveLab/VBox/Content"]
+layout_mode = 2
+text = "Top speed"
+
+[node name="SpeedRow" type="HBoxContainer" parent="CanvasLayer/WaveLab/VBox/Content"]
+layout_mode = 2
+
+[node name="Slider" type="HSlider" parent="CanvasLayer/WaveLab/VBox/Content/SpeedRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 2.0
+max_value = 50.0
+step = 1.0
+value = 5.0
+
+[node name="ValLabel" type="Label" parent="CanvasLayer/WaveLab/VBox/Content/SpeedRow"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+text = "5 m/s"
+alignment = 2
+
+[node name="ProbesRow" type="HBoxContainer" parent="CanvasLayer/WaveLab/VBox/Content"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="CanvasLayer/WaveLab/VBox/Content/ProbesRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Show probes"
+
+[node name="CheckButton" type="CheckButton" parent="CanvasLayer/WaveLab/VBox/Content/ProbesRow"]
+layout_mode = 2

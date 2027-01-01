@@ -35,6 +35,7 @@ var is_mouse_dragging := false
 var last_mouse_pos := Vector2.ZERO
 
 func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	if not target_node:
 		target_node = get_node_or_null("../Box") as Node3D
 
@@ -48,10 +49,11 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if target_node:
-		var target_pivot_y := target_node.global_position.y + 0.35
+		var target_pos: Vector3 = target_node.get_global_transform_interpolated().origin
+		var target_pivot_y := target_pos.y + 0.35
 		pivot.y = lerp(pivot.y, target_pivot_y, 1.0 - exp(-3.0 * delta))
-		pivot.x = target_node.global_position.x
-		pivot.z = target_node.global_position.z
+		pivot.x = target_pos.x
+		pivot.z = target_pos.z
 
 	var weight := 1.0 - exp(-DAMPING * delta)
 	current_yaw = lerp_angle(current_yaw, target_yaw, weight)

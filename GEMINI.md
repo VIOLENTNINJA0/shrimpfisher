@@ -14,3 +14,6 @@
 
 \- The old Swift project is reference only; do not edit it.
 
+\- To check for errors, run the Godot console exe whose path is in tools/ipad.ps1 with:
+  --headless --path . --quit-after 120
+  Read the output and fix any script errors before finishing. This does not check how things look.
