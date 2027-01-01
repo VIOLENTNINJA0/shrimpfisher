@@ -1,6 +1,7 @@
-[gd_scene load_steps=7 format=3 uid="uid://c6v2r8p0x8n7b"]
+[gd_scene load_steps=8 format=3 uid="uid://c6v2r8p0x8n7b"]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/orbit_camera.gd" id="2_camera"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_top_color = Color(0.35, 0.55, 0.85, 1)
@@ -34,6 +35,7 @@ shadow_enabled = true
 
 [node name="Camera3D" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.866025, 0.5, 0, -0.5, 0.866025, 0, 1.5, 3)
+script = ExtResource("2_camera")
 
 [node name="Box" type="MeshInstance3D" parent="."]
 mesh = SubResource("BoxMesh_1")
@@ -45,5 +47,5 @@ offset_left = 16.0
 offset_top = 16.0
 offset_right = 200.0
 offset_bottom = 60.0
-text = "Pipeline test 2
+text = "Camera test
 FPS: 0"
