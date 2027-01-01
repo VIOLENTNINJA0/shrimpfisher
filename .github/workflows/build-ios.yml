@@ -38,6 +38,8 @@ jobs:
       - name: Build Xcode Project
         run: |
           xcodebuild -project build/ShrimpFisher.xcodeproj \
+            -scheme ShrimpFisher \
+            -destination 'generic/platform=iOS' \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build/DerivedData \
