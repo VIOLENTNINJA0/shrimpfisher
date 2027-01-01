@@ -14,12 +14,12 @@ jobs:
       - name: Download Godot and Export Templates
         run: |
           mkdir -p godot-bin
-          curl -L -o godot-bin/godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_macos.universal.zip
+          curl -fL -o godot-bin/godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_macos.arm64.zip
           unzip -q godot-bin/godot.zip -d godot-bin
 
           TEMPLATE_DIR="$HOME/Library/Application Support/Godot/export_templates/4.8.stable"
           mkdir -p "$TEMPLATE_DIR"
-          curl -L -o godot_templates.tpz https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz
+          curl -fL -o godot_templates.tpz https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz
           unzip -q godot_templates.tpz -d /tmp/godot_templates
           mv /tmp/godot_templates/templates/* "$TEMPLATE_DIR/"
 
