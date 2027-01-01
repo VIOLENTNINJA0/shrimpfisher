@@ -1,6 +1,6 @@
 extends Camera3D
 
-const PIVOT := Vector3(0.0, 0.35, 0.0)
+const PIVOT := Vector3(0.0, 1.35, 0.0)
 const DEFAULT_YAW := 0.0
 const DEFAULT_PITCH := deg_to_rad(25.0)
 const DEFAULT_DISTANCE := 4.5
