@@ -1,6 +1,7 @@
 extends Camera3D
 
-const PIVOT := Vector3(0.0, 1.35, 0.0)
+@export var target_node: Node3D
+
 const DEFAULT_YAW := 0.0
 const DEFAULT_PITCH := deg_to_rad(25.0)
 const DEFAULT_DISTANCE := 4.5
@@ -13,6 +14,8 @@ const MOUSE_WHEEL_SENSITIVITY := 0.5
 const DOUBLE_TAP_TIME := 0.3
 const DOUBLE_TAP_MAX_DIST := 30.0
 const DAMPING := 15.0
+
+var pivot := Vector3(0.0, 1.35, 0.0)
 
 var target_yaw := DEFAULT_YAW
 var target_pitch := DEFAULT_PITCH
@@ -32,12 +35,24 @@ var is_mouse_dragging := false
 var last_mouse_pos := Vector2.ZERO
 
 func _ready() -> void:
+	if not target_node:
+		target_node = get_node_or_null("../Box") as Node3D
+
+	if target_node:
+		pivot = Vector3(target_node.global_position.x, target_node.global_position.y + 0.35, target_node.global_position.z)
+
 	current_yaw = target_yaw
 	current_pitch = target_pitch
 	current_distance = target_distance
 	_update_camera_transform()
 
 func _process(delta: float) -> void:
+	if target_node:
+		var target_pivot_y := target_node.global_position.y + 0.35
+		pivot.y = lerp(pivot.y, target_pivot_y, 1.0 - exp(-3.0 * delta))
+		pivot.x = target_node.global_position.x
+		pivot.z = target_node.global_position.z
+
 	var weight := 1.0 - exp(-DAMPING * delta)
 	current_yaw = lerp_angle(current_yaw, target_yaw, weight)
 	current_pitch = lerp(current_pitch, target_pitch, weight)
@@ -56,8 +71,8 @@ func _update_camera_transform() -> void:
 		current_distance * cos_p * cos_y
 	)
 
-	global_position = PIVOT + offset
-	look_at(PIVOT, Vector3.UP)
+	global_position = pivot + offset
+	look_at(pivot, Vector3.UP)
 
 func reset_to_defaults() -> void:
 	target_yaw = DEFAULT_YAW

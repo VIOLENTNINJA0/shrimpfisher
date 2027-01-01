@@ -4,4 +4,4 @@ extends Node3D
 @onready var fps_label: Label = $CanvasLayer/FPSLabel
 
 func _process(_delta: float) -> void:
-	fps_label.text = "Swell test\nFPS: %d" % Engine.get_frames_per_second()
+	fps_label.text = "Float test\nFPS: %d" % Engine.get_frames_per_second()
